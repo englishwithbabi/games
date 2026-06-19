@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sofia's London Diary ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:      #07071a;
+  --surface: #10102a;
+  --pink:    #ff1694;
+  --pink2:   #ff69b4;
+  --purple:  #7c3aed;
+  --purple2: #a855f7;
+  --gold:    #fbbf24;
+  --green:   #22c55e;
+  --red:     #ef4444;
+  --cyan:    #22d3ee;
+  --card:    rgba(124,58,237,0.13);
+  --cb:      rgba(255,22,148,0.28);
+  --muted:   rgba(255,255,255,0.58);
+}
+
+body {
+  font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+  background: var(--bg);
+  color: #fff;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-size: 18px;
+}
+
+/* ── BACKGROUND SPARKLES ── */
+.bg-sparkles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.sp { position: absolute; user-select: none; opacity: 0; animation: sparkle linear infinite; }
+@keyframes sparkle {
+  0%,100% { opacity: 0; transform: translateY(0) scale(0.8) rotate(0deg); }
+  40%,60%  { opacity: 0.45; transform: translateY(-10px) scale(1.1) rotate(20deg); }
+}
+
+/* ── HUD ── */
+#hud {
+  display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: rgba(7,7,26,0.97);
+  border-bottom: 2px solid var(--pink);
+  padding: 10px 22px;
+  align-items: center; justify-content: space-between; gap: 12px;
+}
+.hud-chapter { color: var(--cyan); font-size: 17px; font-weight: 800; }
+.hud-score   { color: var(--gold); font-size: 24px; font-weight: 900; transition: transform .2s; }
+.hud-hearts  { font-size: 24px; letter-spacing: 4px; }
+.heart { display: inline-block; transition: transform .3s; }
+.heart.lost  { filter: grayscale(1); opacity: 0.25; transform: scale(0.8); }
+
+#progress-bar {
+  display: none; position: fixed; top: 54px; left: 0; right: 0; z-index: 200;
+  height: 5px; background: rgba(255,255,255,0.07);
+}
+#progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--purple), var(--pink), var(--gold));
+  transition: width .6s ease;
+}
+
+/* ── SCREENS ── */
+.screen {
+  display: none; min-height: 100vh;
+  flex-direction: column; align-items: center; justify-content: center;
+  padding: 20px 16px 40px; position: relative; z-index: 10;
+  animation: fadeUp .4s ease;
+}
+.screen.active { display: flex; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* End screen scrolls from top */
+#s-end.active {
+  justify-content: flex-start;
+  padding-top: 40px;
+}
+
+/* ── TYPOGRAPHY ── */
+h1 {
+  font-size: clamp(34px, 6vw, 56px); font-weight: 900;
+  background: linear-gradient(135deg, var(--pink), var(--purple2), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; text-align: center;
+  filter: drop-shadow(0 0 18px rgba(255,22,148,0.35));
+}
+h2 { font-size: clamp(24px, 4vw, 36px); font-weight: 800; color: var(--pink2); text-align: center; }
+p, li { font-size: 22px; line-height: 1.65; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  border: none; color: #fff;
+  padding: 15px 42px; border-radius: 50px;
+  font-family: inherit; font-size: 21px; font-weight: 800; cursor: pointer;
+  transition: transform .2s, box-shadow .2s, filter .2s;
+  margin: 8px; box-shadow: 0 4px 20px rgba(255,22,148,0.3);
+  letter-spacing: 0.3px;
+}
+.btn:hover  { transform: scale(1.07) translateY(-2px); box-shadow: 0 8px 28px rgba(255,22,148,0.5); filter: brightness(1.1); }
+.btn:active { transform: scale(0.96) translateY(0); }
+.btn-gold   { background: linear-gradient(135deg, var(--gold), #f97316); color: #07071a; box-shadow: 0 4px 20px rgba(251,191,36,0.4); }
+.btn-gold:hover { box-shadow: 0 8px 28px rgba(251,191,36,0.6); }
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1.5px solid var(--cb);
+  border-radius: 20px; padding: 24px 28px;
+  width: 100%; max-width: 740px; margin: 10px 0;
+}
+
+/* ── LANDMARK IMAGE ── */
+.chapter-img-wrap {
+  position: relative; width: 100%; max-width: 640px;
+  border-radius: 18px; overflow: hidden; margin-bottom: 16px;
+  background: rgba(255,255,255,0.04);
+  min-height: 80px;
+}
+.chapter-img-wrap img { width: 100%; height: 200px; object-fit: cover; display: block; }
+.chapter-img-wrap::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(7,7,26,0.55) 0%, transparent 60%);
+  pointer-events: none;
+}
+.img-placeholder {
+  width: 100%; height: 200px; display: flex;
+  align-items: center; justify-content: center;
+  font-size: 48px; background: rgba(255,255,255,0.04);
+}
+
+/* Splash image */
+.img-wrap {
+  position: relative; width: 100%; max-width: 700px;
+  border-radius: 20px; overflow: hidden; margin: 10px 0;
+  background: rgba(255,255,255,0.04); min-height: 80px;
+}
+.img-wrap img { width: 100%; height: 230px; object-fit: cover; display: block; }
+.img-wrap::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(7,7,26,0.65) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+/* ── SOFIA BUBBLE ── */
+.sofia-wrap { display: flex; align-items: flex-start; gap: 12px; width: 100%; max-width: 640px; margin: 14px 0; }
+.sofia-avatar { font-size: 42px; flex-shrink: 0; animation: sway 4s ease-in-out infinite; }
+@keyframes sway { 0%,100%{transform:rotate(-5deg);} 50%{transform:rotate(5deg);} }
+.sofia-box {
+  background: linear-gradient(135deg, rgba(255,22,148,0.1), rgba(124,58,237,0.1));
+  border: 1.5px solid rgba(255,22,148,0.38);
+  border-radius: 18px; border-top-left-radius: 4px;
+  padding: 14px 18px; flex: 1;
+  font-size: 19px; font-style: italic; line-height: 1.6; color: rgba(255,255,255,0.92);
+}
+.sofia-name { font-size: 14px; font-weight: 900; color: var(--pink); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 5px; }
+
+/* ── LOCATION PILL ── */
+.location-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(34,211,238,0.09); border: 1px solid rgba(34,211,238,0.3);
+  border-radius: 50px; padding: 8px 22px;
+  font-size: 18px; color: var(--cyan); font-weight: 800; margin-bottom: 14px;
+}
+
+/* ── ROUND BADGE ── */
+.round-badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  border-radius: 50px; padding: 6px 22px;
+  font-size: 17px; font-weight: 800; letter-spacing: 0.4px;
+  margin-bottom: 12px; box-shadow: 0 2px 12px rgba(255,22,148,0.35);
+}
+
+/* ── FEEDBACK ── */
+.feedback {
+  font-size: 21px; font-weight: 800; text-align: center;
+  padding: 14px 20px; border-radius: 16px;
+  margin: 10px 0; width: 100%; max-width: 740px;
+}
+.fb-ok  { color: var(--green); background: rgba(34,197,94,.11); border: 1.5px solid var(--green); animation: popIn .3s cubic-bezier(.34,1.56,.64,1); }
+.fb-err { color: var(--red);   background: rgba(239,68,68,.11);  border: 1.5px solid var(--red);  animation: shake .4s ease; }
+@keyframes popIn { 0%{transform:scale(.8) translateY(8px);opacity:0;} 100%{transform:scale(1) translateY(0);opacity:1;} }
+@keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-9px);} 40%{transform:translateX(9px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(4px);} }
+
+/* ── SPLASH ── */
+.splash-art { font-size: 96px; animation: float 3.2s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0) rotate(-4deg);} 50%{transform:translateY(-18px) rotate(4deg);} }
+.tagline { font-size: 20px; color: var(--muted); text-align: center; max-width: 500px; line-height: 1.65; margin: 10px 0; }
+.map-strip {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,22,148,0.2);
+  border-radius: 16px; padding: 12px 24px; margin: 12px 0;
+  font-size: 22px; letter-spacing: 6px; text-align: center;
+}
+
+/* ── R1 UNSCRAMBLE ── */
+.unscramble-row { margin: 18px 0; }
+.word-num { font-size: 15px; color: var(--muted); font-weight: 800; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; }
+.scrambled {
+  display: inline-block; color: var(--gold); font-size: 30px; font-weight: 900;
+  letter-spacing: 6px; margin-bottom: 10px; text-shadow: 0 0 18px rgba(251,191,36,0.45);
+}
+input.ans {
+  width: 100%; background: rgba(255,255,255,.06);
+  border: 2px solid rgba(255,22,148,0.28); border-radius: 14px;
+  color: #fff; font-family: inherit; font-size: 26px; font-weight: 700;
+  padding: 11px 20px; transition: border-color .2s, box-shadow .2s, background .2s;
+}
+input.ans:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,211,238,0.14); }
+input.ans.ok  { border-color: var(--green); background: rgba(34,197,94,.1); }
+input.ans.err { border-color: var(--red);   background: rgba(239,68,68,.1); animation: shake .4s ease; }
+
+/* ── R2 SORT ── */
+.sort-item {
+  background: rgba(34,211,238,.07); border: 1.5px solid rgba(34,211,238,0.26);
+  border-radius: 14px; padding: 15px 20px; font-size: 21px; font-weight: 700;
+  margin: 9px 0; cursor: pointer; transition: all .2s; text-align: center; user-select: none;
+}
+.sort-item:hover { background: rgba(34,211,238,.15); transform: translateX(4px); }
+.sort-item.is-ps  { border-color: var(--purple2); background: rgba(124,58,237,.18); color: var(--purple2); }
+.sort-item.is-ppc { border-color: var(--pink);    background: rgba(255,22,148,.13); color: var(--pink2); }
+.sort-item.locked { cursor: default; }
+.tense-tag { font-size: 15px; font-weight: 900; margin-right: 8px; letter-spacing: 0.5px; }
+.ps-tag  { color: var(--purple2); }
+.ppc-tag { color: var(--pink); }
+
+/* ── R3 MATCH ── */
+.match-columns { display: flex; gap: 12px; width: 100%; max-width: 740px; }
+.match-col { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.match-col-label { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 4px; font-weight: 800; }
+.match-item {
+  background: var(--card); border: 1.5px solid rgba(255,22,148,0.22);
+  border-radius: 14px; padding: 14px 16px; font-size: 20px; font-weight: 700;
+  cursor: pointer; transition: all .2s; text-align: center; user-select: none;
+  min-height: 64px; display: flex; align-items: center; justify-content: center;
+}
+.match-item.question { border-color: rgba(34,211,238,0.35); }
+.match-item.answer   { border-color: rgba(255,22,148,0.35); }
+.match-item.selected { border-width: 2.5px; border-color: var(--gold); box-shadow: 0 0 20px rgba(251,191,36,0.38); transform: scale(1.03); }
+.match-item.correct  { border-color: var(--green); background: rgba(34,197,94,.11); opacity: .75; cursor: default; }
+.match-item.wrong    { border-color: var(--red);   background: rgba(239,68,68,.11); animation: shake .4s ease; }
+.match-item.done     { cursor: default; }
+
+/* ── R4 BUG HUNTER ── */
+.bug-sentence { font-size: 30px; line-height: 2.3; text-align: center; font-weight: 800; }
+.bug-word {
+  display: inline-block; padding: 3px 10px; border-radius: 8px;
+  border: 2px solid transparent; cursor: pointer; transition: all .15s; font-weight: 800;
+}
+.bug-word:hover { background: rgba(255,22,148,0.18); border-color: var(--pink); transform: translateY(-2px); }
+.bug-word.hit-ok  { background: rgba(34,197,94,.2);  border-color: var(--green); color: var(--green); }
+.bug-word.hit-err { background: rgba(239,68,68,.2);  border-color: var(--red);   color: var(--red);   animation: shake .4s ease; }
+.q-counter { color: var(--muted); font-size: 19px; text-align: center; margin-bottom: 14px; font-weight: 800; }
+
+/* ── R5 FILL IN BLANK ── */
+.mc-opt {
+  display: block; width: 100%;
+  background: rgba(34,211,238,.07); border: 1.5px solid rgba(34,211,238,0.28);
+  border-radius: 14px; padding: 15px 22px; font-size: 21px; font-weight: 700;
+  cursor: pointer; transition: all .2s; color: #fff; text-align: left; margin: 9px 0;
+  font-family: inherit;
+}
+.mc-opt:hover { background: rgba(34,211,238,.2); transform: translateX(6px); border-color: var(--cyan); }
+.mc-opt.ok    { border-color: var(--green); background: rgba(34,197,94,.14); cursor: default; color: var(--green); }
+.mc-opt.err   { border-color: var(--red);   background: rgba(239,68,68,.14); cursor: default; color: var(--red);   animation: shake .4s ease; }
+
+/* ── END SCREEN ── */
+.end-trophy { font-size: 100px; animation: float 3s ease-in-out infinite; }
+.stars-row  { font-size: 48px; letter-spacing: 10px; margin: 8px 0; }
+.achievement {
+  background: linear-gradient(135deg, rgba(251,191,36,0.12), rgba(255,22,148,0.08));
+  border: 1.5px solid rgba(251,191,36,0.4); border-radius: 18px;
+  padding: 18px 24px; margin: 14px 0; text-align: center; width: 100%;
+}
+.end-sofia-section {
+  background: linear-gradient(135deg, rgba(255,22,148,0.08), rgba(124,58,237,0.08));
+  border: 2px solid rgba(255,22,148,0.3); border-radius: 20px;
+  padding: 20px; width: 100%; margin-top: 16px;
+}
+
+/* ── CONFETTI ── */
+.confetti-bit { position: fixed; pointer-events: none; z-index: 9999; animation: fall linear forwards; user-select: none; }
+@keyframes fall {
+  0%   { transform: translateY(-30px) rotate(0deg) scale(1);    opacity: 1; }
+  100% { transform: translateY(110vh) rotate(540deg) scale(0.4); opacity: 0; }
+}
+
+/* ── SCORE POP ── */
+.score-pop {
+  position: fixed; z-index: 9998; pointer-events: none;
+  font-size: 26px; font-weight: 900; color: var(--gold);
+  animation: scorePop .85s ease forwards;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+}
+@keyframes scorePop {
+  0%   { transform: translateY(0) scale(1);    opacity: 1; }
+  100% { transform: translateY(-65px) scale(1.3); opacity: 0; }
+}
+
+/* ── STREAK BANNER ── */
+.streak-banner {
+  position: fixed; top: 62px; left: 50%; transform: translateX(-50%);
+  z-index: 300; pointer-events: none;
+  background: linear-gradient(135deg, var(--gold), #f97316);
+  color: #07071a; font-weight: 900; font-size: 19px;
+  padding: 7px 24px; border-radius: 50px;
+  animation: streakPop .5s cubic-bezier(.34,1.56,.64,1) forwards;
+  white-space: nowrap;
+}
+@keyframes streakPop { 0%{opacity:0;transform:translateX(-50%) scale(.5);} 100%{opacity:1;transform:translateX(-50%) scale(1);} }
+
+/* ── UTIL ── */
+.mt8  { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.mt16 { margin-top: 16px; }
+.mt24 { margin-top: 24px; }
+.center { text-align: center; }
+.muted  { color: var(--muted); font-size: 20px; }
+.scroll-wrap { margin-top: 72px; padding-bottom: 40px; width: 100%; max-width: 740px; }
+</style>
+</head>
+<body>
+
+<div class="bg-sparkles" id="bgSparkles"></div>
+
+<!-- HUD -->
+<div id="hud">
+  <span class="hud-chapter" id="hud-chapter">Chapter 1 / 5</span>
+  <span class="hud-score">⭐ <span id="hud-pts">0</span> pts</span>
+  <span class="hud-hearts" id="hud-hearts"></span>
+</div>
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<!-- ═══════════ SPLASH ═══════════ -->
+<div class="screen active" id="s-splash">
+  <div class="splash-art">🌸</div>
+  <h1 style="margin:8px 0 4px">Sofia's London Diary</h1>
+  <p style="font-size:19px;color:var(--pink2);font-weight:800;margin-bottom:8px;">
+    ✨ English Quest · Present Perfect Continuous ✨
+  </p>
+
+  <div class="img-wrap">
+    <img id="splash-img" src="" alt="London" onerror="this.style.display='none'">
+  </div>
+
+  <p class="tagline">
+    Sofia is a Brazilian girl on her FIRST London adventure!<br>
+    Help her through 5 chapters to master English! 💜
+  </p>
+  <div class="map-strip">✈️ · 🏛️ · 🌳 · 🎡 · 👑</div>
+  <p style="font-size:15px;color:var(--muted);margin-bottom:16px">
+    Heathrow &nbsp;·&nbsp; British Museum &nbsp;·&nbsp; Hyde Park &nbsp;·&nbsp; London Eye &nbsp;·&nbsp; Buckingham Palace
+  </p>
+  <div class="mt8">
+    <button class="btn btn-gold" onclick="startGame()">✈️ &nbsp;Begin the Adventure!</button>
+  </div>
+</div>
+
+<!-- ═══════════ CHAPTER INTRO ═══════════ -->
+<div class="screen" id="s-intro">
+  <div id="intro-body" class="center" style="width:100%;max-width:660px;"></div>
+</div>
+
+<!-- ═══════════ R1 — UNSCRAMBLE ═══════════ -->
+<div class="screen" id="s-r1">
+  <div class="scroll-wrap">
+    <div class="center"><div class="round-badge">🔤 Chapter 1 — Vocabulary Unscramble</div></div>
+    <h2 class="mt8">Unscramble the words!</h2>
+    <p class="muted center mt8">Type the correct spelling for each scrambled word.</p>
+    <div class="card mt16" id="r1-questions"></div>
+    <div class="feedback" id="r1-fb" style="display:none"></div>
+    <div class="center mt16">
+      <button class="btn" id="r1-btn" onclick="checkR1()">Check Answers ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ R2 — SORT ═══════════ -->
+<div class="screen" id="s-r2">
+  <div class="scroll-wrap">
+    <div class="center"><div class="round-badge">🎯 Chapter 2 — Sort the Sentences</div></div>
+    <h2 class="mt8">Present Simple or Pres. Perfect Continuous?</h2>
+    <p class="muted center mt8">Click each sentence to tag it. Click again to switch!</p>
+    <div style="display:flex;gap:16px;justify-content:center;margin:14px 0;font-size:17px;font-weight:800;">
+      <span style="color:var(--purple2)">■ Present Simple</span>
+      <span style="color:var(--pink)">■ Pres. Perf. Continuous</span>
+    </div>
+    <div id="r2-sentences"></div>
+    <div class="feedback" id="r2-fb" style="display:none"></div>
+    <div class="center mt16">
+      <button class="btn" id="r2-btn" onclick="checkR2()">Check Answers ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ R3 — MATCH ═══════════ -->
+<div class="screen" id="s-r3">
+  <div class="scroll-wrap">
+    <div class="center"><div class="round-badge">🔗 Chapter 3 — Match the Questions</div></div>
+    <h2 class="mt8">Match each question to its answer!</h2>
+    <p class="muted center mt8">Click a question, then click its matching answer.</p>
+    <div class="match-columns mt16" id="r3-columns"></div>
+    <div class="feedback" id="r3-fb" style="display:none"></div>
+    <div class="center mt16">
+      <button class="btn" id="r3-btn" onclick="nextRound(3)" style="display:none">Next Chapter →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ R4 — BUG HUNTER ═══════════ -->
+<div class="screen" id="s-r4">
+  <div class="scroll-wrap">
+    <div class="center"><div class="round-badge">🔍 Chapter 4 — Bug Hunter</div></div>
+    <h2 class="mt8">Tap the wrong word!</h2>
+    <p class="muted center mt8">Find the grammar mistake in each sentence.</p>
+    <div class="q-counter mt12" id="r4-counter"></div>
+    <div class="card" id="r4-card">
+      <div class="bug-sentence" id="r4-sentence"></div>
+    </div>
+    <div class="feedback" id="r4-fb" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ═══════════ R5 — FILL IN BLANK ═══════════ -->
+<div class="screen" id="s-r5">
+  <div class="scroll-wrap">
+    <div class="center"><div class="round-badge">✏️ Chapter 5 — Fill in the Blank</div></div>
+    <h2 class="mt8">Choose the correct form!</h2>
+    <p class="muted center mt8">Use <strong style="color:var(--cyan)">HAVE/HAS + BEEN + VERB-ING</strong></p>
+    <div class="q-counter mt12" id="r5-counter"></div>
+    <div class="card" id="r5-card">
+      <p id="r5-sentence" class="center" style="font-size:25px;font-weight:800;margin-bottom:20px;"></p>
+      <div id="r5-options"></div>
+    </div>
+    <div class="feedback" id="r5-fb" style="display:none"></div>
+  </div>
+</div>
+
+<!-- ═══════════ END ═══════════ -->
+<div class="screen" id="s-end">
+  <div class="center" style="max-width:580px;width:100%;padding-bottom:40px;">
+    <div class="end-trophy" id="end-trophy">🏆</div>
+    <h1 id="end-title" class="mt8">LEGENDARY!</h1>
+    <p id="end-score" style="font-size:30px;color:var(--gold);font-weight:900;margin:12px 0;"></p>
+    <div class="stars-row" id="end-stars">⭐⭐⭐</div>
+    <div class="achievement mt12">
+      <p id="end-msg" style="font-size:20px;color:rgba(255,255,255,0.9);"></p>
+    </div>
+
+    <!-- SOFIA END CARD -->
+    <div class="end-sofia-section">
+      <div class="sofia-wrap" style="text-align:left;margin:0;">
+        <span class="sofia-avatar">🧡</span>
+        <div>
+          <div class="sofia-name">Sofia says:</div>
+          <div class="sofia-box" id="end-sofia" style="font-size:18px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt24">
+      <button class="btn btn-gold" onclick="location.reload()">🔄 &nbsp;Play Again!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════
+//  BACKGROUND SPARKLES
+// ═══════════════════════════════════
+(function() {
+  const c = document.getElementById('bgSparkles');
+  const sym = ['✦','✧','⋆','·','★','♥','♪','✿','◦','❋','✺'];
+  const col = ['#ff1694','#a855f7','#fbbf24','#22d3ee','#ff69b4','rgba(255,255,255,0.5)'];
+  for (let i = 0; i < 32; i++) {
+    const s = document.createElement('div');
+    s.className = 'sp';
+    s.textContent = sym[Math.floor(Math.random() * sym.length)];
+    s.style.cssText = `
+      left:${Math.random()*100}%;top:${Math.random()*100}%;
+      font-size:${8+Math.random()*16}px;
+      color:${col[Math.floor(Math.random()*col.length)]};
+      animation-duration:${3+Math.random()*7}s;
+      animation-delay:${Math.random()*7}s;
+    `;
+    c.appendChild(s);
+  }
+})();
+
+// ═══════════════════════════════════
+//  SOUND (Web Audio API)
+// ═══════════════════════════════════
+let _ac;
+function ac() {
+  if (!_ac) try { _ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+  return _ac;
+}
+function tone(freq, dur, type='sine', vol=0.22) {
+  const ctx = ac(); if (!ctx) return;
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.connect(g); g.connect(ctx.destination);
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + dur/1000);
+  o.start(); o.stop(ctx.currentTime + dur/1000);
+}
+function sndCorrect() { tone(523,75); setTimeout(()=>tone(659,75),75); setTimeout(()=>tone(784,180),150); }
+function sndWrong()   { tone(200,280,'sawtooth',0.13); }
+function sndLevelUp() { [523,587,659,784,1047].forEach((n,i)=>setTimeout(()=>tone(n,120),i*85)); }
+function sndStart()   { [392,494,659,784].forEach((n,i)=>setTimeout(()=>tone(n,110),i*95)); }
+
+// ═══════════════════════════════════
+//  GAME DATA
+// ═══════════════════════════════════
+const R1 = [
+  { sc:'JNAIRSTLOU', ans:'journalist'  },
+  { sc:'EHUG',       ans:'huge'        },
+  { sc:'LATSCE',     ans:'castle'      },
+  { sc:'ADUNVETRE',  ans:'adventure'   },
+];
+
+const R2 = [
+  { text:'I have a cat.',                              t:'ps'  },
+  { text:'I have been living in Madrid for a year.',   t:'ppc' },
+  { text:'She has a book.',                            t:'ps'  },
+  { text:'They have cell phones and computers.',       t:'ps'  },
+  { text:'They have been swimming all morning.',       t:'ppc' },
+];
+
+const R3_Q = [
+  'How long have you been working at the hospital?',
+  'How long have you been living in New York?',
+  'How long have you been jogging?',
+  'Has the movie already started?',
+];
+const R3_A = [
+  "I've been working there for a month.",
+  "I've been living here for three years.",
+  "I've been jogging for 20 minutes. I'm almost done!",
+  "Yes, we've been watching it for an hour.",
+];
+
+const R4 = [
+  { parts:['I','have','live','in','London','for','three','years.'],  bug:2, fix:'lived'             },
+  { parts:['The','movie','have','just','started.'],                   bug:2, fix:'has'               },
+  { parts:['I','have','been','work','for','three','years.'],          bug:3, fix:'working'           },
+  { parts:['She','have','been','playing','the','piano','since','this','morning.'], bug:1, fix:'has'  },
+  { parts:['They','watching','a','movie','for','an','hour.'],         bug:1, fix:'have been watching'},
+];
+
+const R5 = [
+  { q:'I ___ here for six months.',              hint:'(live)',
+    ans:'have been living',    opts:['have been living','has been living','have lived','was living']        },
+  { q:'She ___ her homework since the morning.', hint:'(do)',
+    ans:'has been doing',      opts:['have been doing','has been doing','has done','was doing']             },
+  { q:'We ___.',                                 hint:'(eat)',
+    ans:'have been eating',    opts:['has been eating','have been eating','have eating','were eating']      },
+  { q:'How long ___ you ___ English?',           hint:'(study)',
+    ans:'have / been studying',opts:['have / been studying','has / been studying','have / studied','did / study'] },
+  { q:'He ___ to the park.',                     hint:'(walk)',
+    ans:'has been walking',    opts:['have been walking','has been walking','has walked','was walking']     },
+  { q:'They ___ all morning.',                   hint:'(swim)',
+    ans:'have been swimming',  opts:['has been swimming','have swum','have been swimming','were swimming']  },
+];
+
+// CHAPTERS — images loaded dynamically via Wikipedia API
+const CHAPTERS = [
+  {
+    icon:'✈️', loc:'Heathrow Airport',
+    img:'', imgAlt:'Heathrow Airport', wikiTitle:'Heathrow Airport',
+    name:'Vocabulary Unscramble',
+    sofia:"Meu Deus! My London guidebook got TOTALLY scrambled on the plane! 😅 Help me fix these words before I can even leave the airport!",
+    tip:'Type the correct spelling for each scrambled word.',
+  },
+  {
+    icon:'🏛️', loc:'British Museum',
+    img:'', imgAlt:'British Museum', wikiTitle:'British Museum',
+    name:'Sort the Sentences',
+    sofia:"The museum guard is so confused — he mixed up Present Simple and Present Perfect Continuous everywhere! Can we help sort them out before the tour starts? 😱",
+    tip:'Click each sentence to tag it with the correct tense. Click again to switch!',
+  },
+  {
+    icon:'🌳', loc:'Hyde Park',
+    img:'', imgAlt:'Hyde Park London', wikiTitle:'Hyde Park, London',
+    name:'Match the Questions',
+    sofia:"I made new friends from SO many countries in the park! 🌍 But their questions and answers got all mixed up. Match them back together!",
+    tip:'Click a question, then click its matching answer.',
+  },
+  {
+    icon:'🎡', loc:'London Eye',
+    img:'', imgAlt:'London Eye', wikiTitle:'London Eye',
+    name:'Bug Hunter',
+    sofia:"Oh no — the audio guide has bugs everywhere! 🐛 I need to find the grammar mistake in each sentence before all the tourists get confused!",
+    tip:'Find the one wrong word in each sentence and tap it!',
+  },
+  {
+    icon:'👑', loc:'Buckingham Palace',
+    img:'', imgAlt:'Buckingham Palace', wikiTitle:'Buckingham Palace',
+    name:'Fill in the Blank',
+    sofia:"We actually made it to Buckingham Palace! 🎉🎊 I'm writing a letter to the Queen, but I need perfect English — help me fill in the blanks!",
+    tip:'Choose the correct Present Perfect Continuous form.',
+  },
+];
+
+// ─── Fetch Wikipedia images ───────────────────────────────────
+async function fetchWikiThumb(title, sizePx=700) {
+  const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&format=json&pithumbsize=${sizePx}&origin=*`;
+  const r = await fetch(url);
+  const d = await r.json();
+  const page = Object.values(d.query.pages)[0];
+  return page.thumbnail ? page.thumbnail.source : null;
+}
+
+(async function loadImages() {
+  try {
+    // Splash image — Westminster Palace / Big Ben
+    const splashSrc = await fetchWikiThumb('Palace of Westminster', 900);
+    if (splashSrc) {
+      const el = document.getElementById('splash-img');
+      if (el) el.src = splashSrc;
+    }
+  } catch(e) {}
+
+  // Chapter images — load in parallel
+  await Promise.all(CHAPTERS.map(async (ch, i) => {
+    try {
+      const src = await fetchWikiThumb(ch.wikiTitle, 700);
+      if (src) CHAPTERS[i].img = src;
+    } catch(e) {}
+  }));
+})();
+
+// ═══════════════════════════════════
+//  STATE
+// ═══════════════════════════════════
+let score=0, streak=0, currentRound=0, hearts=3;
+let r2State={};
+let r3SelQ=null, r3SelA=null, r3Done=new Set(), r3RoundPts=0;
+let r4Idx=0, r5Idx=0;
+
+// ═══════════════════════════════════
+//  UTILS
+// ═══════════════════════════════════
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function renderHearts() {
+  const el = document.getElementById('hud-hearts');
+  el.innerHTML = '';
+  for (let i=0; i<3; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart' + (i >= hearts ? ' lost' : '');
+    h.textContent = '❤️';
+    el.appendChild(h);
+  }
+}
+
+function updateHUD() {
+  document.getElementById('hud-pts').textContent = score;
+  const ch = CHAPTERS[currentRound-1];
+  document.getElementById('hud-chapter').textContent = `${ch ? ch.icon : '🌸'} Ch. ${currentRound}/5`;
+  document.getElementById('progress-fill').style.width = ((currentRound-1)/5*100) + '%';
+  renderHearts();
+}
+
+function addPts(n) {
+  score += n; streak++;
+  updateHUD();
+  const el = document.getElementById('hud-pts');
+  el.style.transform = 'scale(1.7)'; el.style.color = 'var(--gold)';
+  setTimeout(()=>{ el.style.transform=''; el.style.color=''; }, 380);
+  const pop = document.createElement('div');
+  pop.className = 'score-pop';
+  pop.textContent = '+' + n + ' ⭐';
+  pop.style.cssText = 'top:60px;left:50%;transform:translateX(-50%)';
+  document.body.appendChild(pop);
+  setTimeout(()=>pop.remove(), 950);
+  if (streak >= 3) {
+    const banner = document.createElement('div');
+    banner.className = 'streak-banner';
+    banner.textContent = `🔥 ${streak}x STREAK!`;
+    document.body.appendChild(banner);
+    setTimeout(()=>banner.remove(), 1600);
+  }
+  sndCorrect();
+}
+
+function miss() {
+  streak = 0;
+  hearts = Math.max(0, hearts-1);
+  updateHUD();
+  const h = document.getElementById('hud-hearts');
+  h.style.animation = 'shake .4s ease';
+  setTimeout(()=>h.style.animation='', 400);
+  sndWrong();
+}
+
+function feedback(id, ok, msg) {
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  el.className = 'feedback ' + (ok ? 'fb-ok' : 'fb-err');
+  el.textContent = msg;
+}
+
+function confetti(n=40) {
+  const shapes = ['🌸','⭐','💖','✨','💜','🎵','💫','🌟','💛','🎀','🪩','💎','🌺','🦋'];
+  for (let i=0; i<n; i++) {
+    const d = document.createElement('div');
+    d.className = 'confetti-bit';
+    d.textContent = shapes[Math.floor(Math.random()*shapes.length)];
+    d.style.cssText = `
+      left:${Math.random()*100}vw;top:-30px;
+      animation-duration:${1.6+Math.random()*2.4}s;
+      animation-delay:${Math.random()*0.7}s;
+      font-size:${16+Math.random()*18}px;
+    `;
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(), 4500);
+  }
+}
+
+function shuffle(arr) { return [...arr].sort(()=>Math.random()-.5); }
+
+// ═══════════════════════════════════
+//  GAME FLOW
+// ═══════════════════════════════════
+function startGame() {
+  score=0; streak=0; currentRound=1; hearts=3;
+  document.getElementById('hud').style.display='flex';
+  document.getElementById('progress-bar').style.display='block';
+  updateHUD(); sndStart();
+  showIntro(1);
+}
+
+function buildChapterImg(ch) {
+  if (!ch.img) {
+    return `<div class="chapter-img-wrap"><div class="img-placeholder">${ch.icon}</div></div>`;
+  }
+  return `
+    <div class="chapter-img-wrap">
+      <img src="${ch.img}" alt="${ch.imgAlt}"
+           onerror="this.parentElement.innerHTML='<div class=\\'img-placeholder\\'>${ch.icon}</div>'">
+    </div>`;
+}
+
+function showIntro(round) {
+  currentRound = round;
+  hearts = 3;
+  updateHUD();
+  const ch = CHAPTERS[round-1];
+  document.getElementById('intro-body').innerHTML = `
+    <div class="location-pill">${ch.icon}&nbsp; ${ch.loc}</div>
+    ${buildChapterImg(ch)}
+    <div class="round-badge" style="font-size:18px;padding:8px 26px">Chapter ${round} of 5</div>
+    <h1 style="margin:12px 0;font-size:clamp(24px,5vw,40px)">${ch.name}</h1>
+    <div class="sofia-wrap" style="text-align:left;margin:16px 0;">
+      <span class="sofia-avatar">🧡</span>
+      <div>
+        <div class="sofia-name">Sofia says:</div>
+        <div class="sofia-box">${ch.sofia}</div>
+      </div>
+    </div>
+    <p class="muted" style="font-size:17px;margin-bottom:24px;">${ch.tip}</p>
+    <button class="btn btn-gold" onclick="launchRound(${round})">Let's go! →</button>
+  `;
+  show('s-intro');
+}
+
+function nextRound(justDone) {
+  if (justDone < 5) showIntro(justDone+1);
+  else endGame();
+}
+
+function launchRound(r) {
+  [null, setupR1, setupR2, setupR3, setupR4, setupR5][r]();
+  show('s-r'+r);
+}
+
+// ═══════════════════════════════════
+//  R1 — UNSCRAMBLE
+// ═══════════════════════════════════
+function setupR1() {
+  document.getElementById('r1-questions').innerHTML = R1.map((item,i)=>`
+    <div class="unscramble-row">
+      <div class="word-num">Word ${i+1}</div>
+      <div class="scrambled">${item.sc}</div>
+      <input class="ans" id="r1-${i}" type="text" placeholder="Type the correct word…"
+             autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+  `).join('');
+  document.getElementById('r1-fb').style.display='none';
+  const btn=document.getElementById('r1-btn');
+  btn.textContent='Check Answers ✓'; btn.onclick=checkR1;
+}
+
+function checkR1() {
+  let correct=0;
+  R1.forEach((item,i)=>{
+    const inp=document.getElementById('r1-'+i);
+    const ok=inp.value.trim().toLowerCase()===item.ans;
+    inp.classList.remove('ok','err'); inp.classList.add(ok?'ok':'err');
+    if (!ok) inp.value='✗ → '+item.ans;
+    if (ok) correct++;
+  });
+  const pts=correct*10;
+  if (correct===R1.length) { confetti(30); addPts(pts); feedback('r1-fb',true,`🌸 Perfect! All 4 words correct! +${pts} pts`); }
+  else if (correct)        { addPts(pts); miss(); feedback('r1-fb',false,`${correct}/${R1.length} correct — +${pts} pts. Check the words above!`); }
+  else                     { miss(); feedback('r1-fb',false,`Não desiste! Check the answers above and try again! 💪`); }
+  R1.forEach((_,i)=>document.getElementById('r1-'+i).disabled=true);
+  const btn=document.getElementById('r1-btn');
+  btn.textContent='Next Chapter →'; btn.onclick=()=>nextRound(1);
+}
+
+// ═══════════════════════════════════
+//  R2 — SORT
+// ═══════════════════════════════════
+function setupR2() {
+  R2.forEach((_,i)=>r2State[i]=null);
+  document.getElementById('r2-sentences').innerHTML=R2.map((item,i)=>`
+    <div class="sort-item" id="r2-${i}" onclick="toggleSort(${i})">${item.text}</div>
+  `).join('');
+  document.getElementById('r2-fb').style.display='none';
+  const btn=document.getElementById('r2-btn');
+  btn.textContent='Check Answers ✓'; btn.onclick=checkR2;
+}
+
+function toggleSort(i) {
+  const el=document.getElementById('r2-'+i);
+  if (el.classList.contains('locked')) return;
+  const cur=r2State[i];
+  if (!cur) {
+    r2State[i]='ps'; el.classList.add('is-ps');
+    el.innerHTML=`<span class="tense-tag ps-tag">PRESENT SIMPLE</span>${R2[i].text}`;
+  } else if (cur==='ps') {
+    r2State[i]='ppc'; el.classList.remove('is-ps'); el.classList.add('is-ppc');
+    el.innerHTML=`<span class="tense-tag ppc-tag">PRES. PERF. CONTINUOUS</span>${R2[i].text}`;
+  } else {
+    r2State[i]=null; el.classList.remove('is-ps','is-ppc');
+    el.innerHTML=R2[i].text;
+  }
+}
+
+function checkR2() {
+  let correct=0;
+  R2.forEach((item,i)=>{
+    const el=document.getElementById('r2-'+i);
+    el.classList.add('locked');
+    const ok=r2State[i]===item.t;
+    if (ok) { el.style.borderColor='var(--green)'; el.style.background='rgba(34,197,94,.09)'; correct++; }
+    else {
+      el.style.borderColor='var(--red)'; el.style.background='rgba(239,68,68,.09)';
+      const lbl=item.t==='ps'?'PRESENT SIMPLE':'PRES. PERF. CONTINUOUS';
+      el.innerHTML=`<span style="color:var(--red);font-size:14px">→ ${lbl}</span>&nbsp;&nbsp;${item.text}`;
+    }
+  });
+  const pts=correct*10;
+  if (correct===R2.length) { confetti(28); addPts(pts); feedback('r2-fb',true,`🌸 All ${R2.length} sorted correctly! +${pts} pts`); }
+  else if (correct)        { addPts(pts); miss(); feedback('r2-fb',false,`${correct}/${R2.length} correct — +${pts} pts. Check above!`); }
+  else                     { miss(); feedback('r2-fb',false,`0 correct — check the corrections above. You've got this! 💪`); }
+  const btn=document.getElementById('r2-btn');
+  btn.textContent='Next Chapter →'; btn.onclick=()=>nextRound(2);
+}
+
+// ═══════════════════════════════════
+//  R3 — MATCH
+// ═══════════════════════════════════
+function setupR3() {
+  r3SelQ=null; r3SelA=null; r3Done=new Set(); r3RoundPts=0;
+  const order=shuffle([0,1,2,3]);
+  const qHTML=R3_Q.map((q,i)=>`
+    <div class="match-item question" id="r3-q${i}" onclick="pickMatch('q',${i})">${i+1}. ${q}</div>
+  `).join('');
+  const aHTML=order.map(oi=>`
+    <div class="match-item answer" id="r3-a${oi}" onclick="pickMatch('a',${oi})">${R3_A[oi]}</div>
+  `).join('');
+  document.getElementById('r3-columns').innerHTML=`
+    <div class="match-col"><div class="match-col-label">💬 Questions</div>${qHTML}</div>
+    <div class="match-col"><div class="match-col-label">💬 Answers</div>${aHTML}</div>
+  `;
+  document.getElementById('r3-fb').style.display='none';
+  document.getElementById('r3-btn').style.display='none';
+}
+
+function pickMatch(type,idx) {
+  const el=document.getElementById(`r3-${type==='q'?'q':'a'}${idx}`);
+  if (el.classList.contains('correct')||el.classList.contains('done')) return;
+  if (type==='q') {
+    if (r3SelQ!==null) document.getElementById('r3-q'+r3SelQ)?.classList.remove('selected');
+    r3SelQ=idx; el.classList.add('selected');
+  } else {
+    if (r3SelA!==null) document.getElementById('r3-a'+r3SelA)?.classList.remove('selected');
+    r3SelA=idx; el.classList.add('selected');
+  }
+  if (r3SelQ!==null&&r3SelA!==null) {
+    const qEl=document.getElementById('r3-q'+r3SelQ);
+    const aEl=document.getElementById('r3-a'+r3SelA);
+    if (r3SelQ===r3SelA) {
+      qEl.classList.remove('selected'); qEl.classList.add('correct','done');
+      aEl.classList.remove('selected'); aEl.classList.add('correct','done');
+      addPts(15); r3RoundPts+=15;
+      feedback('r3-fb',true,`✅ Correct match! +15 pts`);
+      r3Done.add(r3SelQ); r3SelQ=null; r3SelA=null;
+      if (r3Done.size===R3_Q.length) {
+        confetti(35); sndLevelUp();
+        setTimeout(()=>{
+          feedback('r3-fb',true,`🌸 All matched! ${r3RoundPts} pts this chapter!`);
+          document.getElementById('r3-btn').style.display='inline-block';
+        },300);
+      }
+    } else {
+      qEl.classList.add('wrong'); aEl.classList.add('wrong'); miss();
+      feedback('r3-fb',false,`❌ Not a match! Try again.`);
+      setTimeout(()=>{
+        qEl.classList.remove('selected','wrong'); aEl.classList.remove('selected','wrong');
+        r3SelQ=null; r3SelA=null;
+      },750);
+    }
+  }
+}
+
+// ═══════════════════════════════════
+//  R4 — BUG HUNTER
+// ═══════════════════════════════════
+function setupR4() { r4Idx=0; showR4(); }
+
+function showR4() {
+  if (r4Idx>=R4.length) { nextRound(4); return; }
+  const item=R4[r4Idx];
+  document.getElementById('r4-counter').textContent=`Sentence ${r4Idx+1} / ${R4.length}`;
+  document.getElementById('r4-fb').style.display='none';
+  document.getElementById('r4-sentence').innerHTML=
+    item.parts.map((w,i)=>`<span class="bug-word" id="bw${i}" onclick="tapBug(${i})">${w}</span>`).join(' ');
+}
+
+function tapBug(i) {
+  const item=R4[r4Idx];
+  document.querySelectorAll('.bug-word').forEach(w=>w.style.pointerEvents='none');
+  const clicked=document.getElementById('bw'+i);
+  const correct=document.getElementById('bw'+item.bug);
+  if (i===item.bug) {
+    clicked.classList.add('hit-ok'); addPts(15);
+    feedback('r4-fb',true,`✅ Got it! "${item.parts[item.bug]}" → "${item.fix}" · +15 pts`);
+  } else {
+    clicked.classList.add('hit-err'); correct.classList.add('hit-ok'); miss();
+    feedback('r4-fb',false,`❌ The bug was "${item.parts[item.bug]}" → "${item.fix}"`);
+  }
+  setTimeout(()=>{ r4Idx++; showR4(); },2000);
+}
+
+// ═══════════════════════════════════
+//  R5 — FILL IN BLANK
+// ═══════════════════════════════════
+function setupR5() { r5Idx=0; showR5(); }
+
+function showR5() {
+  if (r5Idx>=R5.length) { endGame(); return; }
+  const item=R5[r5Idx];
+  document.getElementById('r5-counter').textContent=`Question ${r5Idx+1} / ${R5.length}`;
+  document.getElementById('r5-fb').style.display='none';
+  const display=item.q.replace(/_+/g,`<span style="color:var(--pink);font-weight:900">_____</span>`);
+  document.getElementById('r5-sentence').innerHTML=
+    `${display} <span style="color:var(--muted);font-size:19px">${item.hint}</span>`;
+  const opts = shuffle(item.opts);
+  document.getElementById('r5-options').innerHTML=opts.map((opt,idx)=>`
+    <button class="mc-opt" id="r5-opt-${idx}" data-val="${opt.replace(/"/g,'&quot;')}"
+            onclick="pickR5(${idx},'${item.ans.replace(/'/g,"\\'")}')">
+      ${opt}
+    </button>
+  `).join('');
+}
+
+function pickR5(elIdx, correct) {
+  document.querySelectorAll('.mc-opt').forEach(b=>b.style.pointerEvents='none');
+  const el = document.getElementById('r5-opt-'+elIdx);
+  const chosen = el.dataset.val;
+  if (chosen===correct) {
+    el.classList.add('ok'); addPts(10);
+    feedback('r5-fb',true,`✅ Correct! +10 pts`);
+  } else {
+    el.classList.add('err');
+    document.querySelectorAll('.mc-opt').forEach(b=>{
+      if (b.dataset.val===correct) b.classList.add('ok');
+    });
+    miss(); feedback('r5-fb',false,`❌ The correct answer is: "${correct}"`);
+  }
+  setTimeout(()=>{ r5Idx++; showR5(); },2100);
+}
+
+// ═══════════════════════════════════
+//  END GAME
+// ═══════════════════════════════════
+function endGame() {
+  document.getElementById('hud').style.display='none';
+  document.getElementById('progress-bar').style.display='none';
+
+  const max = R1.length*10 + R2.length*10 + R3_Q.length*15 + R4.length*15 + R5.length*10;
+  const pct = score / max;
+
+  let trophy, title, stars, msg, sofia;
+
+  if (pct >= 0.90) {
+    trophy = '🏆'; title = 'LEGENDARY!'; stars = '⭐⭐⭐';
+    msg = "You've completely mastered Present Perfect Continuous. London is yours!";
+    sofia = '"Você é incrível! The Queen herself would be so impressed! 👑 BLACKPINK IN YOUR AREA! 🎵"';
+    confetti(80); sndLevelUp();
+  } else if (pct >= 0.70) {
+    trophy = '🥇'; title = 'BRILLIANT!'; stars = '⭐⭐';
+    msg = "Amazing work! You really understand this tense. A bit more practice and it's perfect!";
+    sofia = '"Que orgulho! You\'re going places, friend! Vamo que vamo! ✨"';
+    confetti(45); sndLevelUp();
+  } else if (pct >= 0.50) {
+    trophy = '🌸'; title = 'GOOD JOB!'; stars = '⭐';
+    msg = "Nice effort! Review the tricky parts and play again — you're getting there!";
+    sofia = '"Almost there! Mais um pouquinho e você manda bem! 💪"';
+  } else {
+    trophy = '💜'; title = 'KEEP GOING!'; stars = '💜';
+    msg = "This tense is tough, but you can do it! Play again and you'll improve every time!";
+    sofia = '"Não desiste! Sofia never gives up either! Try again — I believe in you! 🌸"';
+  }
+
+  document.getElementById('end-trophy').textContent = trophy;
+  document.getElementById('end-title').textContent  = title;
+  document.getElementById('end-score').textContent  = score + ' / ' + max + ' points';
+  document.getElementById('end-stars').textContent  = stars;
+  document.getElementById('end-msg').textContent    = msg;
+  document.getElementById('end-sofia').textContent  = sofia;
+
+  show('s-end');
+}
+</script>
+</body>
+</html>
